@@ -127,7 +127,47 @@ describe('css-var-naming rule', () => {
 			const result = await lintCSS(invalidPattern);
 			expect(result.warnings.length).toBeGreaterThan(0);
 			expect(result.warnings[0]).toMatchObject({
-				text: expect.stringContaining('Must follow pattern'),
+				text: expect.stringContaining('Must have at least 2 groups'),
+			});
+		});
+
+		it('should reject properties without values', async () => {
+			const invalidPattern = `
+				:root {
+					--color: #0d6efd;
+					--spacing: 4px;
+				}
+			`;
+			const result = await lintCSS(invalidPattern);
+			expect(result.warnings.length).toBeGreaterThan(0);
+			expect(result.warnings[0]).toMatchObject({
+				text: expect.stringContaining('Must have at least 2 groups'),
+			});
+		});
+
+		it('should reject spacing property without value', async () => {
+			const invalidPattern = `
+				:root {
+					--spacing: 4px;
+				}
+			`;
+			const result = await lintCSS(invalidPattern);
+			expect(result.warnings.length).toBeGreaterThan(0);
+			expect(result.warnings[0]).toMatchObject({
+				text: expect.stringContaining('Must have at least 2 groups'),
+			});
+		});
+
+		it('should reject variable without proeprty', async () => {
+			const invalidPattern = `
+				:root {
+					--button: 4px;
+				}
+			`;
+			const result = await lintCSS(invalidPattern);
+			expect(result.warnings.length).toBeGreaterThan(0);
+			expect(result.warnings[0]).toMatchObject({
+				text: expect.stringContaining('Must have at least 2 groups'),
 			});
 		});
 
@@ -140,7 +180,7 @@ describe('css-var-naming rule', () => {
 			const result = await lintCSS(invalidPattern);
 			expect(result.warnings.length).toBeGreaterThan(0);
 			expect(result.warnings[0]).toMatchObject({
-				text: expect.stringContaining('Must follow pattern'),
+				text: expect.stringContaining('Must have at least 2 groups'),
 			});
 		});
 
@@ -453,6 +493,33 @@ describe('css-var-naming rule', () => {
 			expect(result.warnings).toHaveLength(0);
 		});
 
+		it('should accept font-weight specific values only with font-weight property', async () => {
+			const fontWeightValues = `
+				:root {
+					--font-weight--regular: 400;
+					--font-weight--medium: 500;
+					--font-weight--semibold: 600;
+					--font-weight--bold: 700;
+					--button--font-weight--bold: 700;
+				}
+			`;
+			const result = await lintCSS(fontWeightValues);
+			expect(result.warnings).toHaveLength(0);
+		});
+
+		it('should reject font-weight specific values with non-font-weight properties', async () => {
+			const invalidFontWeight = `
+				:root {
+					--spacing--bold: 20px;
+				}
+			`;
+			const result = await lintCSS(invalidFontWeight);
+			expect(result.warnings.length).toBeGreaterThan(0);
+			expect(result.warnings[0]).toMatchObject({
+				text: expect.stringContaining('can only be used with font-weight property'),
+			});
+		});
+
 		it('should reject very short value names (<4 chars)', async () => {
 			const shortValue = `
 				:root {
@@ -512,7 +579,7 @@ describe('css-var-naming rule', () => {
 			const result = await lintCSS(invalidVarReferences);
 			expect(result.warnings.length).toBeGreaterThan(0);
 			expect(result.warnings[0]).toMatchObject({
-				text: expect.stringContaining('Must follow pattern'),
+				text: expect.stringContaining('Must have at least 2 groups'),
 			});
 		});
 
