@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { MCP_STORE } from './mcp.constants';
 import { useWorkflowsStore } from '@/stores/workflows.store';
-import type { WorkflowListItem } from '@/Interface';
+import type { IWorkflowDb, WorkflowListItem } from '@/Interface';
 import { useRootStore } from '@n8n/stores/useRootStore';
 import {
 	updateMcpSettings,
@@ -64,6 +64,24 @@ export const useMCPStore = defineStore(MCP_STORE, () => {
 			workflowId,
 			availableInMCP,
 		);
+
+		const { id, settings, versionId } = response;
+
+		// Update local  version of the workflow
+		if (id === workflowsStore.workflowId) {
+			workflowsStore.setWorkflowVersionId(versionId);
+			if (settings) {
+				workflowsStore.private.setWorkflowSettings(settings);
+			}
+		}
+		if (workflowsStore.workflowsById[id]) {
+			workflowsStore.workflowsById[id] = {
+				...workflowsStore.workflowsById[id],
+				settings,
+				versionId,
+			};
+		}
+
 		return response;
 	}
 
